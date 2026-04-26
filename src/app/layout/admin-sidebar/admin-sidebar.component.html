@@ -1,0 +1,39 @@
+<!-- src/app/layout/admin-sidebar/admin-sidebar.component.html -->
+<aside class="sidebar" [class.collapsed]="collapsed" [class.mobile-open]="mobileOpen">
+  <!-- Logo -->
+  <div class="sidebar__logo">
+    <div class="logo-wrapper">
+      <div class="logo-icon">🏜️</div>
+      <div class="logo-info" *ngIf="!collapsed">
+        <span class="logo-text">ENNEDI-BANK</span>
+        <span class="logo-slogan">La Bank Qui Assure Votre Lendemain</span>
+      </div>
+    </div>
+    <button class="sidebar-toggle" (click)="toggleSidebar()">
+      <span class="toggle-icon">◀</span>
+    </button>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar__nav">
+    <a *ngFor="let item of navItems"
+       [routerLink]="item.route"
+       routerLinkActive="active"
+       class="nav-item"
+       (click)="closeMobile.emit()">
+      <span class="nav-icon">{{ item.icon }}</span>
+      <span class="nav-label" *ngIf="!collapsed">{{ item.label }}</span>
+    </a>
+  </nav>
+
+  <!-- Footer déconnexion -->
+  <div class="sidebar__footer">
+    <button class="nav-item nav-item--logout" (click)="logout()">
+      <span class="nav-icon">🚪</span>
+      <span class="nav-label" *ngIf="!collapsed">Déconnexion</span>
+    </button>
+  </div>
+</aside>
+
+<!-- Overlay mobile -->
+<div class="sidebar-overlay" *ngIf="mobileOpen" (click)="closeMobile.emit()"></div>

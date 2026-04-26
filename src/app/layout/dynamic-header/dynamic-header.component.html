@@ -1,0 +1,87 @@
+<header
+  class="relative w-full min-h-[220px] overflow-hidden text-white transition-all"
+  [ngStyle]="bgStyle"
+>
+  <!-- Dark overlay to improve text contrast -->
+  <div class="absolute inset-0 rounded-[inherit] bg-gradient-to-b from-black/45 via-black/25 to-transparent pointer-events-none z-0"></div>
+
+  <!-- Content wrapper: aligns with page container so header content lines up with page -->
+  <div class="container mx-auto relative z-10">
+    <div class="flex items-center justify-between py-8 gap-6">
+      <!-- Left: Title & description -->
+      <div class="max-w-2xl">
+        <h1
+          class="text-3xl md:text-4xl font-extrabold leading-tight transition-opacity duration-300"
+          [class.opacity-100]="showText"
+          [class.opacity-0]="!showText"
+        >
+          {{ page.title }}
+        </h1>
+        <p
+          class="mt-2 text-sm md:text-base text-white/90 transition-opacity duration-300"
+          [class.opacity-100]="showText"
+          [class.opacity-0]="!showText"
+        >
+          {{ page.description }}
+        </p>
+      </div>
+
+      <!-- Right: Search + Notifications + Profile -->
+      <div class="flex items-center gap-4 flex-shrink-0">
+        <!-- Search box -->
+        <div class="relative">
+          <div
+            class="search-pill flex items-center bg-white/15 backdrop-blur-md border border-white/20 rounded-xl px-4 py-2 w-[240px] md:w-[320px] transition-all hover:bg-white/20"
+            role="search"
+          >
+            <span class="mr-3 text-lg opacity-80">🔍</span>
+            <input
+              type="search"
+              [(ngModel)]="searchQuery"
+              (keyup.enter)="onSearch()"
+              class="bg-transparent outline-none border-none placeholder-white/60 text-white text-sm w-full"
+              placeholder="Rechercher..."
+              aria-label="Rechercher"
+            />
+          </div>
+        </div>
+
+        <!-- Notifications + Profile widget -->
+        <div class="flex items-center gap-3">
+          <!-- Notifications icon with badge -->
+          <button
+            class="relative flex items-center justify-center w-11 h-11 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 text-white transition hover:bg-white/25"
+            [routerLink]="notifLink"
+            aria-label="Notifications"
+            title="Notifications"
+          >
+            <span class="text-xl">🔔</span>
+
+            <!-- Badge -->
+            <span *ngIf="unreadCount > 0" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold leading-none text-white bg-red-500 rounded-full shadow-lg border border-white/20">
+              {{ unreadCount }}
+            </span>
+          </button>
+
+          <!-- Profile -->
+          <div
+            class="profile-pill flex items-center bg-white/15 backdrop-blur-md border border-white/20 rounded-xl px-3 py-1.5 gap-3 transition cursor-pointer hover:bg-white/25"
+            (click)="toggleProfile()"
+            role="button"
+            aria-label="Compte utilisateur"
+            title="Compte utilisateur"
+          >
+            <div class="avatar-circle w-10 h-10 rounded-full flex items-center justify-center bg-white/20 text-white font-bold text-sm border border-white/30 shadow-inner">
+              {{ userInitials }}
+            </div>
+            <div class="hidden lg:flex flex-col text-left leading-tight">
+              <span class="text-sm font-bold tracking-tight">{{ userDisplayName }}</span>
+              <span class="text-[11px] text-white/70">{{ user?.email || '' }}</span>
+            </div>
+            <span class="text-[10px] text-white/50 ml-1">▼</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,209 @@
+<!-- src/app/features/client/transfer/transfer.component.html -->
+<div class="page fade-in">
+  <div class="page-header">
+    <h1 class="page-title">Effectuer un virement</h1>
+    <p class="page-subtitle">Transférez de l'argent en toute sécurité.</p>
+  </div>
+
+  <!-- Stepper -->
+  <div class="stepper" *ngIf="step < 3">
+    <div class="step" [class.active]="step >= 1" [class.done]="step > 1">
+      <div class="step-circle">{{ step > 1 ? '✓' : '1' }}</div>
+      <span class="step-label">Détails</span>
+    </div>
+    <div class="step-line" [class.done]="step > 1"></div>
+    <div class="step" [class.active]="step >= 2" [class.done]="step > 2">
+      <div class="step-circle">{{ step > 2 ? '✓' : '2' }}</div>
+      <span class="step-label">Confirmation</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+      <div class="step-circle">3</div>
+      <span class="step-label">Résultat</span>
+    </div>
+  </div>
+
+  <!-- Erreur chargement comptes -->
+  <div *ngIf="error && step === 1 && !isLoadingAccounts" class="error-state">
+    <p>❌ {{ error }}</p>
+  </div>
+
+  <!-- =====================
+       ÉTAPE 1 — Formulaire
+       ===================== -->
+  <div class="card transfer-card" *ngIf="step === 1">
+    <div *ngIf="isLoadingAccounts" class="loading-msg">⏳ Chargement de vos comptes...</div>
+
+    <div *ngIf="!isLoadingAccounts">
+      <div *ngIf="accounts.length === 0" class="empty-state">
+        <div class="icon">🏦</div>
+        <h3>Aucun compte actif</h3>
+        <p>Vous n'avez pas de compte actif pour effectuer un virement.</p>
+      </div>
+
+      <form *ngIf="accounts.length > 0" (ngSubmit)="goToStep2()">
+        <!-- Compte source -->
+        <div class="form-group">
+          <label class="form-label">Compte source <span class="required">*</span></label>
+          <select class="form-control" [(ngModel)]="form.fromAccountId" name="fromAccountId"
+                  (change)="onAccountSelect()" required>
+            <option value="">— Sélectionner un compte —</option>
+            <option *ngFor="let acc of accounts" [value]="acc.id">
+              {{ acc.accountNumber }} · {{ acc.type }} · {{ acc.balance | number:'1.0-0' }} {{ acc.currency }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Solde disponible -->
+        <div class="balance-display" *ngIf="selectedAccount">
+          <span class="balance-label">Solde disponible :</span>
+          <span class="balance-value">{{ selectedAccount.balance | formatCurrency:selectedAccount.currency }}</span>
+        </div>
+
+        <!-- Compte destinataire -->
+        <div class="form-group">
+          <label class="form-label">Numéro de compte destinataire <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="form.toAccountNumber"
+                 name="toAccountNumber" placeholder="Ex : EN54505703414858" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Nom du bénéficiaire <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="form.beneficiaryName"
+                 name="beneficiaryName" placeholder="Ahmat Adoum" required />
+        </div>
+
+        <!-- Montant -->
+        <div class="form-group">
+          <label class="form-label">Montant <span class="required">*</span></label>
+          <div class="amount-input-wrapper">
+            <input type="number" class="form-control amount-input"
+                   [(ngModel)]="form.amount" name="amount"
+                   (input)="onAmountChange()" min="1" step="100"
+                   placeholder="0" required
+                   [class.error]="amountError" />
+            <span class="currency-badge">{{ selectedAccount?.currency || 'FCFA' }}</span>
+          </div>
+          <div class="form-error" *ngIf="amountError">⚠️ {{ amountError }}</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Motif / Description</label>
+          <input type="text" class="form-control" [(ngModel)]="form.description"
+                 name="description" placeholder="Virement familial, loyer, facture..." />
+        </div>
+
+        <!-- Récap frais -->
+        <div class="fees-summary" *ngIf="form.amount > 0 && !amountError && selectedAccount">
+          <div class="fees-row">
+            <span>Montant du virement</span>
+            <span>{{ form.amount | formatCurrency:selectedAccount.currency }}</span>
+          </div>
+          <div class="fees-row">
+            <span>Frais de transaction ({{ selectedAccount.type === 'COURANT' ? '1,5%' : '0,5%' }})</span>
+            <span>{{ fees | formatCurrency:selectedAccount.currency }}</span>
+          </div>
+          <div class="fees-row total">
+            <span>Total débité</span>
+            <span>{{ totalAmount | formatCurrency:selectedAccount.currency }}</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg"
+                [disabled]="!form.fromAccountId || !form.toAccountNumber || !form.beneficiaryName || !form.amount || !!amountError">
+          Continuer →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================
+       ÉTAPE 2 — Confirmation
+       ===================== -->
+  <div class="card transfer-card" *ngIf="step === 2">
+    <div class="confirm-header">
+      <div class="confirm-icon">🔍</div>
+      <h3>Vérifiez les détails du virement</h3>
+      <p>Relisez attentivement avant de valider.</p>
+    </div>
+
+    <div class="confirm-details">
+      <div class="detail-row">
+        <span class="detail-label">Compte source</span>
+        <span class="detail-value">{{ selectedAccount?.accountNumber || '-' }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Bénéficiaire</span>
+        <span class="detail-value">{{ form.beneficiaryName }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Compte destinataire</span>
+        <span class="detail-value">{{ form.toAccountNumber }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Montant</span>
+        <span class="detail-value amount-debit">{{ form.amount | formatCurrency:transferCurrency }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Frais</span>
+        <span class="detail-value">{{ fees | formatCurrency:transferCurrency }}</span>
+      </div>
+      <div class="detail-row total-row">
+        <span class="detail-label">Total débité</span>
+        <span class="detail-value amount-debit">{{ totalAmount | formatCurrency:transferCurrency }}</span>
+      </div>
+      <div class="detail-row" *ngIf="form.description">
+        <span class="detail-label">Motif</span>
+        <span class="detail-value">{{ form.description }}</span>
+      </div>
+    </div>
+
+    <div class="form-alert" *ngIf="error">❌ {{ error }}</div>
+
+    <div class="confirm-actions">
+      <button class="btn btn-outline" (click)="goBack()" [disabled]="isSubmitting">← Modifier</button>
+      <button class="btn btn-primary btn-lg" (click)="submitTransfer()" [disabled]="isSubmitting || !selectedAccount">
+        <span *ngIf="!isSubmitting">✅ Confirmer le virement</span>
+        <span *ngIf="isSubmitting" class="spinner-sm"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================
+       ÉTAPE 3 — Succès
+       ===================== -->
+  <div class="card transfer-card success-card" *ngIf="step === 3 && successTransaction">
+    <div class="success-icon">🎉</div>
+    <h3 class="success-title">Virement effectué !</h3>
+    <p class="success-message">Votre virement a été traité avec succès.</p>
+
+    <div class="success-ref">
+      <span class="ref-label">Référence</span>
+      <code class="ref-code">{{ successTransaction.reference }}</code>
+    </div>
+
+    <div class="success-details">
+      <div class="detail-row">
+        <span class="detail-label">Montant</span>
+        <span class="detail-value amount-debit">{{ successTransaction.amount | formatCurrency:successTransaction.currency }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Bénéficiaire</span>
+        <span class="detail-value">{{ successTransaction.counterpartName }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Date</span>
+        <span class="detail-value">{{ successTransaction.date | date:'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Statut</span>
+        <span class="badge badge-success">{{ successTransaction.status }}</span>
+      </div>
+    </div>
+
+    <div class="success-actions">
+      <button class="btn btn-outline" (click)="newTransfer()">Nouveau virement</button>
+      <a routerLink="/client/transactions" class="btn btn-primary">Voir l'historique</a>
+    </div>
+  </div>
+</div>

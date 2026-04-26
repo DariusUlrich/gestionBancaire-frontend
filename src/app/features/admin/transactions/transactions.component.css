@@ -1,0 +1,7 @@
+/* src/app/features/admin/transactions/transactions.component.css */
+.page-header { display: flex; align-items: flex-start; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.export-actions { display: flex; gap: 8px; }
+.filters-card { margin-bottom: 16px; padding: 16px; }
+.ref-code { font-family: monospace; font-size: 0.8rem; background: rgba(217,119,6,0.08); padding: 3px 8px; border-radius: 4px; color: var(--primary-desert); }
+.desc-cell { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: 0.8rem; }
+.table-info { padding: 12px 16px; font-size: 0.8rem; color: var(--text-muted); border-top: 1px solid rgba(0,0,0,0.05); }

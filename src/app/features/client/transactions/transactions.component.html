@@ -1,0 +1,103 @@
+<!-- src/app/features/client/transactions/transactions.component.html -->
+<div class="page fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Mes transactions</h1>
+      <p class="page-subtitle">Historique complet de vos opérations.</p>
+    </div>
+    <button class="btn btn-outline btn-sm" (click)="exportCsv()">📥 Export CSV</button>
+  </div>
+
+  <!-- Filtres -->
+  <div class="card filters-card">
+    <div class="filters-bar">
+      <input type="text" class="form-control" placeholder="🔍 Rechercher..."
+             (input)="onSearchInput($any($event.target).value)" />
+      <select class="form-control" [(ngModel)]="filters.type" (change)="onFilterChange()">
+        <option value="">Tous les types</option>
+        <option value="DEBIT">Débit</option>
+        <option value="CREDIT">Crédit</option>
+      </select>
+      <select class="form-control" [(ngModel)]="filters.status" (change)="onFilterChange()">
+        <option value="">Tous les statuts</option>
+        <option value="COMPLETED">Complété</option>
+        <option value="PENDING">En attente</option>
+        <option value="FAILED">Échoué</option>
+      </select>
+      <input type="date" class="form-control" [(ngModel)]="filters.startDate" (change)="onFilterChange()" />
+      <input type="date" class="form-control" [(ngModel)]="filters.endDate" (change)="onFilterChange()" />
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="card"><app-skeleton type="list" [count]="8"></app-skeleton></div>
+
+  <div *ngIf="error && !isLoading" class="error-state">
+    <p>❌ {{ error }}</p>
+    <button class="btn btn-primary" (click)="loadTransactions()">🔄 Réessayer</button>
+  </div>
+
+  <div *ngIf="!isLoading && !error">
+    <div *ngIf="page?.content?.length === 0" class="card empty-state">
+      <div class="icon">📭</div>
+      <h3>Aucune transaction trouvée</h3>
+    </div>
+
+    <!-- Liste mobile-friendly -->
+    <div class="tx-list card" *ngIf="page && page.content.length > 0">
+      <div *ngFor="let tx of page.content" class="tx-row" (click)="openDetail(tx)">
+        <div class="tx-icon-wrap" [class.credit]="tx.type==='CREDIT'" [class.debit]="tx.type==='DEBIT'">
+          {{ tx.type === 'CREDIT' ? '↑' : '↓' }}
+        </div>
+        <div class="tx-body">
+          <div class="tx-main">
+            <span class="tx-name">{{ tx.counterpartName || tx.description }}</span>
+            <span class="tx-amount" [class.amount-credit]="tx.type==='CREDIT'" [class.amount-debit]="tx.type==='DEBIT'">
+              {{ tx.type === 'DEBIT' ? '-' : '+' }}{{ tx.amount | formatCurrency:tx.currency }}
+            </span>
+          </div>
+          <div class="tx-sub">
+            <span class="tx-date">{{ tx.date | date:'dd/MM/yyyy' }}</span>
+            <span class="badge" [class]="getStatusBadge(tx.status)">{{ getStatusLabel(tx.status) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pagination" *ngIf="page.totalPages > 1">
+        <button class="page-btn" (click)="goToPage(currentPage-1)" [disabled]="currentPage===0">‹</button>
+        <button *ngFor="let p of pages" class="page-btn" [class.active]="p===currentPage" (click)="goToPage(p)">{{ p+1 }}</button>
+        <button class="page-btn" (click)="goToPage(currentPage+1)" [disabled]="currentPage>=page.totalPages-1">›</button>
+      </div>
+
+      <div class="table-info">{{ page.totalElements }} transaction(s)</div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom sheet — détail transaction -->
+<div class="bottom-sheet-backdrop" *ngIf="selectedTx" (click)="closeDetail()">
+  <div class="bottom-sheet" (click)="$event.stopPropagation()">
+    <div class="bottom-sheet__handle"></div>
+    <div class="bottom-sheet__header">
+      <h3>Détails de la transaction</h3>
+      <button class="btn-close" (click)="closeDetail()">✕</button>
+    </div>
+
+    <div *ngIf="isLoadingDetail" class="loading-msg">Chargement...</div>
+
+    <div *ngIf="!isLoadingDetail && selectedTx" class="bottom-sheet__content">
+      <div class="tx-amount-big" [class.amount-credit]="selectedTx.type==='CREDIT'" [class.amount-debit]="selectedTx.type==='DEBIT'">
+        {{ selectedTx.type === 'DEBIT' ? '-' : '+' }}{{ selectedTx.amount | formatCurrency:selectedTx.currency }}
+      </div>
+
+      <div class="detail-list">
+        <div class="detail-item"><span class="di-label">Référence</span><code class="ref-code">{{ selectedTx.reference }}</code></div>
+        <div class="detail-item"><span class="di-label">Type</span><span class="badge" [class.badge-success]="selectedTx.type==='CREDIT'" [class.badge-danger]="selectedTx.type==='DEBIT'">{{ selectedTx.type }}</span></div>
+        <div class="detail-item"><span class="di-label">Statut</span><span class="badge" [class]="getStatusBadge(selectedTx.status)">{{ getStatusLabel(selectedTx.status) }}</span></div>
+        <div class="detail-item"><span class="di-label">Bénéficiaire</span><span>{{ selectedTx.counterpartName }}</span></div>
+        <div class="detail-item"><span class="di-label">Compte</span><code>{{ selectedTx.counterpartAccount }}</code></div>
+        <div class="detail-item"><span class="di-label">Description</span><span>{{ selectedTx.description }}</span></div>
+        <div class="detail-item"><span class="di-label">Date</span><span>{{ selectedTx.date | date:'dd/MM/yyyy HH:mm' }}</span></div>
+      </div>
+    </div>
+  </div>
+</div>

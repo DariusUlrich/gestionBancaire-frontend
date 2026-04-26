@@ -1,0 +1,9 @@
+/* src/app/features/admin/audit-logs/audit-logs.component.css */
+.page-header { margin-bottom: 20px; }
+.filters-card { margin-bottom: 16px; padding: 16px; }
+.action-code { font-family: monospace; font-size: 0.8rem; background: rgba(59,130,246,0.1); padding: 2px 6px; border-radius: 4px; color: var(--color-info); }
+.ip-code { font-family: monospace; font-size: 0.8rem; background: rgba(0,0,0,0.06); padding: 2px 6px; border-radius: 4px; }
+.date-cell { white-space: nowrap; font-size: 0.8rem; color: var(--text-muted); }
+.target-cell { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; }
+.table-info { padding: 12px 16px; font-size: 0.8rem; color: var(--text-muted); border-top: 1px solid rgba(0,0,0,0.05); }
+.row-high td { background: rgba(239,68,68,0.03); }

@@ -1,0 +1,259 @@
+<!-- src/app/layout/admin-header/admin-header.component.html --> 
+ <header 
+   class="eb-header" 
+   [ngStyle]="bgStyle" 
+   role="banner" 
+ > 
+ 
+   <!-- ═══════════════════════════════════════════════════════ 
+        Calques d'overlay (dégradés empilés) 
+   ════════════════════════════════════════════════════════ --> 
+   <!-- Overlay principal : assombrit pour lisibilité du texte --> 
+   <div class="eb-overlay eb-overlay--main"    aria-hidden="true"></div> 
+   <!-- Gradient horizontal gauche → sable chaud --> 
+   <div class="eb-overlay eb-overlay--side"    aria-hidden="true"></div> 
+   <!-- Ligne de lumière en haut --> 
+   <div class="eb-overlay eb-overlay--topline" aria-hidden="true"></div> 
+ 
+ 
+   <!-- ═══════════════════════════════════════════════════════ 
+        Barre supérieure : contrôles sidebar + breadcrumb 
+   ════════════════════════════════════════════════════════ --> 
+   <div class="eb-topbar"> 
+ 
+     <!-- Hamburger (mobile) --> 
+     <button 
+       class="eb-icon-btn eb-icon-btn--glass eb-topbar__ham" 
+       (click)="toggleMobileSidebar.emit()" 
+       aria-label="Ouvrir le menu" 
+       title="Menu" 
+     > 
+       <svg class="eb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> 
+         <line x1="3" y1="6"  x2="21" y2="6"/> 
+         <line x1="3" y1="12" x2="21" y2="12"/> 
+         <line x1="3" y1="18" x2="21" y2="18"/> 
+       </svg> 
+     </button> 
+ 
+     <!-- Toggle sidebar (desktop) --> 
+     <button 
+       class="eb-icon-btn eb-icon-btn--glass eb-topbar__toggle" 
+       (click)="toggleSidebar.emit()" 
+       [attr.aria-label]="sidebarCollapsed ? 'Étendre le menu' : 'Réduire le menu'" 
+       [title]="sidebarCollapsed ? 'Étendre' : 'Réduire'" 
+     > 
+       <svg 
+         class="eb-icon eb-icon--chevron" 
+         [class.eb-icon--rotated]="sidebarCollapsed" 
+         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" 
+       > 
+         <polyline points="15 18 9 12 15 6"/> 
+       </svg> 
+     </button> 
+ 
+     <!-- Breadcrumb : ENNEDI-BANK › page courante --> 
+     <nav class="eb-breadcrumb" aria-label="Fil d'Ariane"> 
+       <a routerLink="/admin/dashboard" class="eb-breadcrumb__root"> 
+         <svg class="eb-icon eb-icon--xs" viewBox="0 0 24 24" fill="currentColor"> 
+           <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/> 
+         </svg> 
+         ENNEDI-BANK 
+       </a> 
+       <span class="eb-breadcrumb__sep" aria-hidden="true">›</span> 
+       <span class="eb-breadcrumb__current">{{ page.title }}</span> 
+     </nav> 
+ 
+     <!-- Spacer --> 
+     <div class="eb-topbar__spacer"></div> 
+ 
+     <!-- ── Actions : recherche + notifs + profil ── --> 
+     <div class="eb-actions"> 
+ 
+       <!-- Barre de recherche glassmorphism --> 
+       <div class="eb-search" role="search"> 
+         <svg class="eb-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> 
+           <circle cx="11" cy="11" r="8"/> 
+           <line x1="21" y1="21" x2="16.65" y2="16.65"/> 
+         </svg> 
+         <input 
+           class="eb-search__input" 
+           type="search" 
+           placeholder="Rechercher..." 
+           aria-label="Rechercher une transaction, un client…" 
+           [(ngModel)]="searchQuery" 
+           (keyup.enter)="onSearch()" 
+         /> 
+         <button 
+           class="eb-search__btn" 
+           type="button" 
+           (click)="onSearch()" 
+           aria-label="Lancer la recherche" 
+         > 
+           <svg class="eb-icon eb-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"> 
+             <line x1="5" y1="12" x2="19" y2="12"/> 
+             <polyline points="12 5 19 12 12 19"/> 
+           </svg> 
+         </button> 
+       </div> 
+ 
+       <!-- Notifications --> 
+       <a 
+         [routerLink]="notifLink" 
+         class="eb-icon-btn eb-icon-btn--glass eb-notif-btn" 
+         aria-label="Notifications" 
+         title="Notifications" 
+       > 
+         <!-- Icône cloche SVG --> 
+         <svg class="eb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> 
+           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/> 
+           <path d="M13.73 21a2 2 0 0 1-3.46 0"/> 
+         </svg> 
+         <!-- Badge nombre non lus --> 
+         <span 
+           *ngIf="unreadCount > 0" 
+           class="eb-badge" 
+           aria-live="polite" 
+           [attr.title]="unreadCount + ' notification(s) non lue(s)'" 
+         > 
+           {{ unreadCount > 99 ? '99+' : unreadCount }} 
+         </span> 
+       </a> 
+ 
+       <!-- Profil avec dropdown --> 
+       <div class="eb-profile" [class.eb-profile--open]="profileOpen"> 
+ 
+         <button 
+           class="eb-profile__btn" 
+           type="button" 
+           (click)="toggleProfile()" 
+           [attr.aria-expanded]="profileOpen" 
+           aria-label="Menu utilisateur" 
+           aria-haspopup="true" 
+         > 
+           <!-- Avatar initiales --> 
+           <div class="eb-avatar" aria-hidden="true"> 
+             {{ userInitials }} 
+           </div> 
+           <!-- Nom + email (masqué sur petit écran) --> 
+           <div class="eb-profile__info"> 
+             <span class="eb-profile__name">{{ userDisplayName }}</span> 
+             <span class="eb-profile__email">{{ userEmail }}</span> 
+           </div> 
+           <!-- Chevron bas --> 
+           <svg 
+             class="eb-icon eb-icon--xs eb-profile__chevron" 
+             [class.eb-profile__chevron--open]="profileOpen" 
+             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" 
+             aria-hidden="true" 
+           > 
+             <polyline points="6 9 12 15 18 9"/> 
+           </svg> 
+         </button> 
+ 
+         <!-- ── Dropdown menu ── --> 
+         <div 
+           *ngIf="profileOpen" 
+           class="eb-dropdown" 
+           role="menu" 
+           aria-label="Options utilisateur" 
+         > 
+           <!-- En-tête du dropdown --> 
+           <div class="eb-dropdown__header"> 
+             <div class="eb-avatar eb-avatar--lg">{{ userInitials }}</div> 
+             <div> 
+               <p class="eb-dropdown__dname">{{ userDisplayName }}</p> 
+               <p class="eb-dropdown__demail">{{ userEmail }}</p> 
+             </div> 
+           </div> 
+ 
+           <div class="eb-dropdown__divider"></div> 
+ 
+           <!-- Liens --> 
+           <a 
+             [routerLink]="settingsLink" 
+             class="eb-dropdown__item" 
+             role="menuitem" 
+             (click)="profileOpen = false" 
+           > 
+             <svg class="eb-icon eb-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> 
+               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/> 
+               <circle cx="12" cy="7" r="4"/> 
+             </svg> 
+             Mon profil 
+           </a> 
+ 
+           <a 
+             [routerLink]="notifLink" 
+             class="eb-dropdown__item" 
+             role="menuitem" 
+             (click)="profileOpen = false" 
+           > 
+             <svg class="eb-icon eb-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> 
+               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/> 
+               <path d="M13.73 21a2 2 0 0 1-3.46 0"/> 
+             </svg> 
+             Notifications 
+             <span *ngIf="unreadCount > 0" class="eb-dropdown__badge">{{ unreadCount }}</span> 
+           </a> 
+ 
+           <a 
+             routerLink="/admin/settings" 
+             class="eb-dropdown__item" 
+             role="menuitem" 
+             (click)="profileOpen = false" 
+           > 
+             <svg class="eb-icon eb-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> 
+               <circle cx="12" cy="12" r="3"/> 
+               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/> 
+             </svg> 
+             Paramètres 
+           </a> 
+ 
+           <div class="eb-dropdown__divider"></div> 
+ 
+           <button 
+             class="eb-dropdown__item eb-dropdown__item--danger" 
+             role="menuitem" 
+             (click)="logout()" 
+           > 
+             <svg class="eb-icon eb-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> 
+               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/> 
+               <polyline points="16 17 21 12 16 7"/> 
+               <line x1="21" y1="12" x2="9" y2="12"/> 
+             </svg> 
+             Déconnexion 
+           </button> 
+         </div> 
+       </div> 
+       <!-- /Profil --> 
+ 
+     </div> 
+     <!-- /Actions --> 
+ 
+   </div> 
+   <!-- /Topbar --> 
+ 
+ 
+   <!-- ═══════════════════════════════════════════════════════ 
+        Zone titre de page (dynamique selon la route active) 
+   ════════════════════════════════════════════════════════ --> 
+   <div class="eb-hero"> 
+     <div class="eb-hero__content" [class.eb-hero__content--visible]="showText"> 
+       <h1 class="eb-hero__title">{{ page.title }}</h1> 
+       <p  class="eb-hero__desc">{{ page.description }}</p> 
+     </div> 
+ 
+     <!-- Statistique rapide optionnelle (badge notifs) --> 
+     <div class="eb-hero__meta" [class.eb-hero__meta--visible]="showText"> 
+       <span *ngIf="unreadCount > 0" class="eb-hero__pill eb-hero__pill--alert"> 
+         <svg class="eb-icon eb-icon--xs" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2H10a2 2 0 0 0 2 2zm6-6v-5a6 6 0 0 0-5-5.91V4a1 1 0 0 0-2 0v1.09A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z"/></svg> 
+         {{ unreadCount }} alerte{{ unreadCount > 1 ? 's' : '' }} 
+       </span> 
+       <span class="eb-hero__pill eb-hero__pill--info"> 
+         <svg class="eb-icon eb-icon--xs" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg> 
+         Administration 
+       </span> 
+     </div> 
+   </div> 
+ 
+ </header>

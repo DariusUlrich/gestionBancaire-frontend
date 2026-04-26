@@ -1,0 +1,165 @@
+<!-- src/app/features/admin/accounts/accounts.component.html -->
+<div class="page fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Comptes bancaires</h1>
+      <p class="page-subtitle">Gestion de tous les comptes clients.</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">+ Nouveau compte</button>
+  </div>
+
+  <!-- Chargement -->
+  <div *ngIf="isLoading" class="card"><app-skeleton type="table" [count]="8"></app-skeleton></div>
+
+  <!-- Erreur -->
+  <div *ngIf="error && !isLoading" class="error-state">
+    <p>❌ {{ error }}</p>
+    <button class="btn btn-primary" (click)="loadAccounts()">🔄 Réessayer</button>
+  </div>
+
+  <!-- Tableau -->
+  <div class="card" *ngIf="!isLoading && !error">
+    <h3 style="margin-bottom: 12px;">Demandes d'ouverture en attente</h3>
+    <div *ngIf="pendingRequests.length === 0" class="empty-state" style="margin-bottom: 20px;">
+      <div class="icon">📝</div>
+      <p>Aucune demande en attente.</p>
+    </div>
+    <div class="table-wrapper" *ngIf="pendingRequests.length > 0" style="margin-bottom: 20px;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Type</th>
+            <th>Devise</th>
+            <th>Solde initial</th>
+            <th>Date demande</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let request of pendingRequests">
+            <td>
+              <div class="client-info">
+                <span class="client-name">{{ request.userName }}</span>
+                <span class="client-email">{{ request.userEmail }}</span>
+              </div>
+            </td>
+            <td><span class="badge badge-info">{{ request.type }}</span></td>
+            <td>{{ request.currency }}</td>
+            <td class="amount-credit">{{ request.initialBalance | formatCurrency:request.currency }}</td>
+            <td>{{ request.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-sm btn-outline" (click)="approveRequest(request)" title="Valider">✅</button>
+                <button class="btn btn-sm btn-danger" (click)="rejectRequest(request)" title="Refuser">❌</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr style="margin: 16px 0;" />
+    <h3 style="margin-bottom: 12px;">Comptes existants</h3>
+
+    <div *ngIf="page?.content?.length === 0" class="empty-state">
+      <div class="icon">🏦</div>
+      <h3>Aucun compte trouvé</h3>
+    </div>
+
+    <div class="table-wrapper" *ngIf="page && page.content.length > 0">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>N° Compte</th>
+            <th>Client</th>
+            <th>Type</th>
+            <th>Solde</th>
+            <th>Devise</th>
+            <th>Statut</th>
+            <th>Date création</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let acc of page.content">
+            <td><code class="ref-code">{{ acc.accountNumber }}</code></td>
+            <td>
+              <div class="client-info">
+                <span class="client-name">{{ acc.clientName }}</span>
+                <span class="client-email">{{ acc.clientEmail }}</span>
+              </div>
+            </td>
+            <td>
+              <span class="badge badge-info">{{ acc.type }}</span>
+            </td>
+            <td class="amount-credit">{{ acc.balance | formatCurrency:acc.currency }}</td>
+            <td>{{ acc.currency }}</td>
+            <td><span class="badge" [class]="getStatusBadge(acc.status)">{{ getStatusLabel(acc.status) }}</span></td>
+            <td>{{ acc.createdAt | date:'dd/MM/yyyy' }}</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-sm btn-outline" *ngIf="acc.status !== 'ACTIVE'" (click)="confirmActivate(acc)" title="Réactiver">✅</button>
+                <button class="btn btn-sm btn-outline" *ngIf="acc.status === 'ACTIVE'" (click)="confirmSuspend(acc)" title="Suspendre">⏸️</button>
+                <button class="btn btn-sm btn-danger" (click)="confirmDelete(acc)" title="Supprimer">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" *ngIf="page && page.totalPages > 1">
+      <button class="page-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 0">‹</button>
+      <button *ngFor="let p of pages" class="page-btn" [class.active]="p === currentPage" (click)="goToPage(p)">{{ p + 1 }}</button>
+      <button class="page-btn" (click)="goToPage(currentPage + 1)" [disabled]="!page || currentPage >= page.totalPages - 1">›</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Création -->
+<div class="modal-backdrop" *ngIf="showCreateModal" (click)="showCreateModal = false">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="modal-title">Nouveau compte bancaire</h3>
+
+    <div class="form-group">
+      <label class="form-label">ID Client</label>
+      <input type="text" class="form-control" [(ngModel)]="createForm.clientId" placeholder="UUID du client" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Type de compte</label>
+      <select class="form-control" [(ngModel)]="createForm.type">
+        <option value="COURANT">Compte Courant</option>
+        <option value="EPARGNE">Compte Épargne</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Devise</label>
+      <select class="form-control" [(ngModel)]="createForm.currency">
+        <option value="FCFA">FCFA</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Solde initial</label>
+      <input type="number" class="form-control" [(ngModel)]="createForm.initialBalance" min="0" placeholder="0" />
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" (click)="showCreateModal = false">Annuler</button>
+      <button class="btn btn-primary" (click)="submitCreate()" [disabled]="isCreating">
+        {{ isCreating ? 'Création...' : 'Créer le compte' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<app-confirm-modal
+  *ngIf="showConfirm"
+  [title]="confirmTitle"
+  [message]="confirmMessage"
+  (confirmed)="runConfirm()"
+  (cancelled)="showConfirm = false">
+</app-confirm-modal>

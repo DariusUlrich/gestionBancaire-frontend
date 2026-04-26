@@ -1,0 +1,120 @@
+<!-- src/app/features/admin/settings/settings.component.html -->
+<div class="page fade-in">
+  <div class="page-header">
+    <h1 class="page-title">Paramètres</h1>
+    <p class="page-subtitle">Gérez votre compte et vos préférences.</p>
+  </div>
+
+  <!-- Onglets -->
+  <div class="tabs">
+    <button class="tab-btn" [class.active]="activeTab==='profil'"      (click)="activeTab='profil'">👤 Profil</button>
+    <button class="tab-btn" [class.active]="activeTab==='securite'"    (click)="activeTab='securite'">🔒 Sécurité</button>
+    <button class="tab-btn" [class.active]="activeTab==='preferences'" (click)="activeTab='preferences'">⚙️ Préférences</button>
+  </div>
+
+  <!-- Onglet Profil -->
+  <div class="card settings-card" *ngIf="activeTab==='profil'">
+    <div *ngIf="isLoadingProfile" class="loading-inline">Chargement du profil...</div>
+
+    <div *ngIf="!isLoadingProfile">
+      <div class="avatar-section">
+        <div class="profile-avatar" *ngIf="!profileAvatar">{{ getInitials() }}</div>
+        <img *ngIf="profileAvatar" [src]="profileAvatar" class="profile-avatar-img" alt="Avatar" />
+        <div>
+          <h3>{{ profileForm.firstName }} {{ profileForm.lastName }}</h3>
+          <p class="email-display">{{ profileEmail }}</p>
+          <span class="badge badge-warning">ADMINISTRATEUR</span>
+        </div>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Prénom</label>
+          <input type="text" class="form-control" [(ngModel)]="profileForm.firstName" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nom</label>
+          <input type="text" class="form-control" [(ngModel)]="profileForm.lastName" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Téléphone</label>
+        <input type="tel" class="form-control" [(ngModel)]="profileForm.phone" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Adresse</label>
+        <input type="text" class="form-control" [(ngModel)]="profileForm.address" />
+      </div>
+
+      <button class="btn btn-primary" (click)="saveProfile()" [disabled]="isSavingProfile">
+        {{ isSavingProfile ? 'Enregistrement...' : '💾 Sauvegarder' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Onglet Sécurité -->
+  <div class="card settings-card" *ngIf="activeTab==='securite'">
+    <h3 class="settings-section-title">🔑 Changer le mot de passe</h3>
+
+    <div class="form-alert" *ngIf="passwordError">⚠️ {{ passwordError }}</div>
+
+    <div class="form-group">
+      <label class="form-label">Mot de passe actuel</label>
+      <input type="password" class="form-control" [(ngModel)]="passwordForm.currentPassword" placeholder="••••••••" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nouveau mot de passe</label>
+      <input type="password" class="form-control" [(ngModel)]="passwordForm.newPassword" placeholder="••••••••" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Confirmer le nouveau mot de passe</label>
+      <input type="password" class="form-control" [(ngModel)]="passwordForm.confirmPassword" placeholder="••••••••" />
+    </div>
+    <button class="btn btn-primary" (click)="savePassword()" [disabled]="isSavingPassword">
+      {{ isSavingPassword ? 'Modification...' : '🔒 Modifier le mot de passe' }}
+    </button>
+  </div>
+
+  <!-- Onglet Préférences -->
+  <div class="card settings-card" *ngIf="activeTab==='preferences'">
+    <h3 class="settings-section-title">🎨 Apparence</h3>
+
+    <div class="pref-item">
+      <div class="pref-info">
+        <span class="pref-label">Mode sombre</span>
+        <span class="pref-desc">Activer le thème sombre de l'interface</span>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" [(ngModel)]="prefs.darkMode" />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="form-divider"></div>
+    <h3 class="settings-section-title">🌍 Localisation</h3>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Langue</label>
+        <select class="form-control" [(ngModel)]="prefs.language">
+          <option value="fr">Français</option>
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Devise d'affichage</label>
+        <select class="form-control" [(ngModel)]="prefs.currency">
+          <option value="FCFA">FCFA</option>
+          <option value="EUR">EUR</option>
+          <option value="USD">USD</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" (click)="savePrefs()">💾 Sauvegarder les préférences</button>
+    <p class="pref-note">⚠️ Les préférences sont stockées localement sur cet appareil.</p>
+  </div>
+</div>

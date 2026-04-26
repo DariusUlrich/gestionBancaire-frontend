@@ -1,0 +1,119 @@
+<!-- src/app/features/admin/dashboard/dashboard.component.html -->
+<div class="page fade-in">
+  <div class="page-header">
+    <h1 class="page-title">Tableau de bord</h1>
+    <p class="page-subtitle">Vue d'ensemble de l'activité bancaire en temps réel.</p>
+  </div>
+
+  <!-- État chargement -->
+  <div *ngIf="isLoading">
+    <app-skeleton type="cards" [count]="4"></app-skeleton>
+    <div class="mt-24"></div>
+    <app-skeleton type="table" [count]="5"></app-skeleton>
+  </div>
+
+  <!-- État erreur -->
+  <div *ngIf="error && !isLoading" class="error-state">
+    <p>❌ {{ error }}</p>
+    <button class="btn btn-primary" (click)="loadData()">🔄 Réessayer</button>
+  </div>
+
+  <!-- Contenu principal -->
+  <div *ngIf="!isLoading && !error">
+
+    <!-- StatCards -->
+    <div class="grid-stats" *ngIf="stats">
+      <app-stat-card
+        title="Solde total"
+        [value]="stats.totalBalance | formatCurrency:'FCFA'"
+        icon="💰"
+        [growth]="stats.balanceGrowth"
+        color="primary">
+      </app-stat-card>
+      <app-stat-card
+        title="Transactions"
+        [value]="(stats.transactionCount | number) ?? '0'"
+        icon="💸"
+        [growth]="stats.transactionGrowth"
+        color="info">
+      </app-stat-card>
+      <app-stat-card
+        title="Clients"
+        [value]="(stats.clientCount | number) ?? '0'"
+        icon="👥"
+        [growth]="stats.clientGrowth"
+        color="success">
+      </app-stat-card>
+      <app-stat-card
+        title="Transactions échouées"
+        [value]="(stats.failedTransactions | number) ?? '0'"
+        icon="⚠️"
+        [growth]="stats.failedGrowth"
+        color="danger">
+      </app-stat-card>
+    </div>
+
+    <!-- Graphique revenus/dépenses -->
+    <div class="card chart-card" *ngIf="monthlyRevenue.length > 0">
+      <div class="section-header">
+        <h2 class="section-title">📊 Revenus vs Dépenses (12 mois)</h2>
+      </div>
+      <div class="chart-container">
+        <canvas baseChart
+                [data]="barChartData"
+                [options]="barChartOptions"
+                type="bar">
+        </canvas>
+      </div>
+    </div>
+
+    <!-- Dernières transactions -->
+    <div class="card">
+      <div class="section-header">
+        <h2 class="section-title">🕐 Dernières transactions</h2>
+        <a routerLink="/admin/transactions" class="btn btn-outline btn-sm">Voir tout</a>
+      </div>
+
+      <div *ngIf="recentTransactions.length === 0" class="empty-state">
+        <div class="icon">📭</div>
+        <h3>Aucune transaction récente</h3>
+      </div>
+
+      <div class="table-wrapper" *ngIf="recentTransactions.length > 0">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Référence</th>
+              <th>Type</th>
+              <th>Montant</th>
+              <th>Bénéficiaire</th>
+              <th>Date</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let tx of recentTransactions">
+              <td><code class="ref-code">{{ tx.reference }}</code></td>
+              <td>
+                <span class="badge" [class.badge-success]="tx.type === 'CREDIT'" [class.badge-danger]="tx.type === 'DEBIT'">
+                  {{ tx.type === 'CREDIT' ? '↑ Crédit' : '↓ Débit' }}
+                </span>
+              </td>
+              <td [class.amount-credit]="tx.type === 'CREDIT'" [class.amount-debit]="tx.type === 'DEBIT'">
+                {{ tx.type === 'DEBIT' ? '-' : '+' }}{{ tx.amount | formatCurrency:tx.currency }}
+              </td>
+              <td>{{ tx.counterpartName }}</td>
+              <td>{{ tx.date | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <span class="badge" [class]="getStatusBadge(tx.status)">
+                  {{ getStatusLabel(tx.status) }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>

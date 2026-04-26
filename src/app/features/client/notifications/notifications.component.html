@@ -1,0 +1,59 @@
+<!-- src/app/features/client/notifications/notifications.component.html -->
+<div class="page fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Notifications
+        <span class="unread-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+      </h1>
+      <p class="page-subtitle">Vos alertes et messages.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline btn-sm" (click)="markAllRead()" [disabled]="unreadCount===0">✓ Tout lire</button>
+      <button class="btn btn-danger btn-sm" (click)="showClearConfirm=true" [disabled]="notifications.length===0">🗑️</button>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="card"><app-skeleton type="list" [count]="5"></app-skeleton></div>
+
+  <div *ngIf="error && !isLoading" class="error-state">
+    <p>❌ {{ error }}</p>
+    <button class="btn btn-primary" (click)="loadNotifications()">🔄 Réessayer</button>
+  </div>
+
+  <div *ngIf="!isLoading && !error">
+    <div *ngIf="notifications.length === 0" class="card empty-state">
+      <div class="icon">🔔</div>
+      <h3>Aucune notification</h3>
+      <p>Vous êtes à jour !</p>
+    </div>
+
+    <div class="notif-list">
+      <div *ngFor="let notif of notifications"
+           class="notif-item card"
+           [class.unread]="!notif.read"
+           (click)="markRead(notif)">
+        <div class="notif-icon">{{ getTypeIcon(notif.type) }}</div>
+        <div class="notif-content">
+          <div class="notif-header">
+            <span class="notif-title">{{ notif.title }}</span>
+            <span class="badge" [class]="getTypeBadge(notif.type)">{{ notif.type }}</span>
+          </div>
+          <p class="notif-message">{{ notif.message }}</p>
+          <span class="notif-date">{{ notif.date | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <div class="notif-actions">
+          <div class="unread-dot" *ngIf="!notif.read"></div>
+          <button class="btn-icon" (click)="$event.stopPropagation(); deleteNotif(notif.id)">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-confirm-modal *ngIf="showClearConfirm"
+  title="Supprimer toutes les notifications"
+  message="Toutes vos notifications seront définitivement supprimées."
+  confirmLabel="Supprimer tout"
+  (confirmed)="clearAll()"
+  (cancelled)="showClearConfirm=false">
+</app-confirm-modal>

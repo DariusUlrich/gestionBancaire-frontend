@@ -1,0 +1,69 @@
+<!-- src/app/features/admin/audit-logs/audit-logs.component.html -->
+<div class="page fade-in">
+  <div class="page-header">
+    <h1 class="page-title">Audit Logs</h1>
+    <p class="page-subtitle">Traçabilité complète des actions système.</p>
+  </div>
+
+  <div class="card filters-card">
+    <div class="filters-bar">
+      <input type="text" class="form-control" placeholder="🔍 Rechercher (utilisateur, action...)"
+             (input)="onSearchInput($any($event.target).value)" />
+      <select class="form-control" [(ngModel)]="filters.severity" (change)="onFilterChange()">
+        <option value="">Toutes les sévérités</option>
+        <option value="LOW">Faible</option>
+        <option value="MEDIUM">Moyenne</option>
+        <option value="HIGH">Haute</option>
+      </select>
+      <input type="date" class="form-control" [(ngModel)]="filters.startDate" (change)="onFilterChange()" />
+      <input type="date" class="form-control" [(ngModel)]="filters.endDate" (change)="onFilterChange()" />
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="card"><app-skeleton type="table" [count]="10"></app-skeleton></div>
+
+  <div *ngIf="error && !isLoading" class="error-state">
+    <p>❌ {{ error }}</p>
+    <button class="btn btn-primary" (click)="loadLogs()">🔄 Réessayer</button>
+  </div>
+
+  <div class="card" *ngIf="!isLoading && !error">
+    <div *ngIf="page?.content?.length === 0" class="empty-state">
+      <div class="icon">🔍</div>
+      <h3>Aucun log trouvé</h3>
+    </div>
+
+    <div class="table-wrapper" *ngIf="page && page.content.length > 0">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Utilisateur</th>
+            <th>Action</th>
+            <th>Cible</th>
+            <th>IP</th>
+            <th>Sévérité</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let log of page.content" [class]="'row-' + log.severity.toLowerCase()">
+            <td class="date-cell">{{ log.date | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+            <td><strong>{{ log.user }}</strong></td>
+            <td><code class="action-code">{{ log.action }}</code></td>
+            <td class="target-cell">{{ log.target }}</td>
+            <td><code class="ip-code">{{ log.ip }}</code></td>
+            <td><span class="badge" [class]="getSeverityBadge(log.severity)">{{ log.severity }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" *ngIf="page && page.totalPages > 1">
+      <button class="page-btn" (click)="goToPage(currentPage-1)" [disabled]="currentPage===0">‹</button>
+      <button *ngFor="let p of pages" class="page-btn" [class.active]="p===currentPage" (click)="goToPage(p)">{{ p+1 }}</button>
+      <button class="page-btn" (click)="goToPage(currentPage+1)" [disabled]="!page||currentPage>=page.totalPages-1">›</button>
+    </div>
+
+    <div class="table-info" *ngIf="page">{{ page.totalElements }} entrée(s)</div>
+  </div>
+</div>

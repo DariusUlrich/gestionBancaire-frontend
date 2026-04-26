@@ -1,0 +1,18 @@
+/* src/app/features/client/notifications/notifications.component.css */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.unread-badge { display: inline-flex; align-items: center; justify-content: center; background: var(--color-danger); color: #fff; font-size: 0.7rem; font-weight: 700; min-width: 20px; height: 20px; border-radius: 10px; padding: 0 5px; margin-left: 8px; vertical-align: middle; }
+.header-actions { display: flex; gap: 8px; }
+.notif-list { display: flex; flex-direction: column; gap: 10px; }
+.notif-item { display: flex; align-items: flex-start; gap: 16px; padding: 16px 20px; cursor: pointer; transition: var(--transition); border-left: 4px solid transparent; }
+.notif-item.unread { border-left-color: var(--primary-desert); background: rgba(217,119,6,0.04); }
+.notif-item:hover { box-shadow: var(--shadow-md); }
+.notif-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+.notif-content { flex: 1; min-width: 0; }
+.notif-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+.notif-title { font-weight: 700; font-size: 0.9rem; color: var(--text-dark); }
+.notif-message { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 8px; line-height: 1.5; }
+.notif-date { font-size: 0.75rem; color: var(--text-muted); }
+.notif-actions { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; }
+.unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary-desert); }
+.btn-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.06); color: var(--text-muted); border: none; cursor: pointer; font-size: 0.8rem; transition: var(--transition); }
+.btn-icon:hover { background: rgba(239,68,68,0.1); color: var(--color-danger); }

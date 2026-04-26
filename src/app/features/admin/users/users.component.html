@@ -1,0 +1,147 @@
+<!-- src/app/features/admin/users/users.component.html -->
+<div class="page fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Utilisateurs</h1>
+      <p class="page-subtitle">Gestion des comptes clients et administrateurs.</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">+ Nouvel utilisateur</button>
+  </div>
+
+  <!-- Recherche -->
+  <div class="card search-card">
+    <input type="text" class="form-control" placeholder="🔍 Rechercher par nom, email..."
+           [(ngModel)]="searchQuery" (input)="currentPage=0; loadUsers()" />
+  </div>
+
+  <div *ngIf="isLoading" class="card"><app-skeleton type="list" [count]="8"></app-skeleton></div>
+
+  <div *ngIf="error && !isLoading" class="error-state">
+    <p>❌ {{ error }}</p>
+    <button class="btn btn-primary" (click)="loadUsers()">🔄 Réessayer</button>
+  </div>
+
+  <div class="card" *ngIf="!isLoading && !error">
+    <div *ngIf="page?.content?.length === 0" class="empty-state">
+      <div class="icon">👤</div>
+      <h3>Aucun utilisateur trouvé</h3>
+    </div>
+
+    <div class="table-wrapper" *ngIf="page && page.content.length > 0">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Utilisateur</th>
+            <th>Email</th>
+            <th>Téléphone</th>
+            <th>Rôle</th>
+            <th>Statut</th>
+            <th>Inscrit le</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of page.content">
+            <td>
+              <div class="user-cell">
+                <div class="user-avatar" *ngIf="!user.avatar">{{ getInitials(user) }}</div>
+                <img *ngIf="user.avatar" [src]="user.avatar" class="user-avatar-img" [alt]="user.firstName" />
+                <span class="user-name">{{ user.firstName }} {{ user.lastName }}</span>
+              </div>
+            </td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.phone }}</td>
+            <td>
+              <span class="badge" [class.badge-warning]="user.role==='ADMIN'" [class.badge-info]="user.role==='USER'">
+                {{ user.role }}
+              </span>
+            </td>
+            <td>
+              <span class="badge" [class]="getStatusBadge(user.status)">
+                {{ user.status === 'ACTIVE' ? 'Actif' : 'Bloqué' }}
+              </span>
+            </td>
+            <td>{{ user.createdAt | date:'dd/MM/yyyy' }}</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-sm btn-outline" (click)="openEdit(user)" title="Modifier">✏️</button>
+                <button class="btn btn-sm btn-outline" *ngIf="user.status==='BLOCKED'" (click)="confirmActivate(user)" title="Activer">✅</button>
+                <button class="btn btn-sm btn-outline" *ngIf="user.status==='ACTIVE'" (click)="confirmBlock(user)" title="Bloquer">🚫</button>
+                <button class="btn btn-sm btn-danger" (click)="confirmDelete(user)" title="Supprimer">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" *ngIf="page && page.totalPages > 1">
+      <button class="page-btn" (click)="goToPage(currentPage-1)" [disabled]="currentPage===0">‹</button>
+      <button *ngFor="let p of pages" class="page-btn" [class.active]="p===currentPage" (click)="goToPage(p)">{{ p+1 }}</button>
+      <button class="page-btn" (click)="goToPage(currentPage+1)" [disabled]="!page||currentPage>=page.totalPages-1">›</button>
+    </div>
+
+    <div class="table-info" *ngIf="page">{{ page.totalElements }} utilisateur(s)</div>
+  </div>
+</div>
+
+<!-- Modal Formulaire utilisateur -->
+<div class="modal-backdrop" *ngIf="showFormModal" (click)="showFormModal=false">
+  <div class="modal-box modal-lg" (click)="$event.stopPropagation()">
+    <h3 class="modal-title">{{ isEditMode ? 'Modifier l\'utilisateur' : 'Nouvel utilisateur' }}</h3>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Prénom</label>
+        <input type="text" class="form-control" [(ngModel)]="userForm.firstName" placeholder="Ahmat" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nom</label>
+        <input type="text" class="form-control" [(ngModel)]="userForm.lastName" placeholder="Adoum" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-control" [(ngModel)]="userForm.email" placeholder="ahmat&#64;ennedi.td" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Téléphone</label>
+        <input type="tel" class="form-control" [(ngModel)]="userForm.phone" placeholder="+235 66 00 00 00" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date de naissance</label>
+        <input type="date" class="form-control" [(ngModel)]="userForm.birthDate" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Adresse</label>
+      <input type="text" class="form-control" [(ngModel)]="userForm.address" placeholder="N'Djamena, Tchad" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Rôle</label>
+        <select class="form-control" [(ngModel)]="userForm.role">
+          <option value="USER">Client</option>
+          <option value="ADMIN">Administrateur</option>
+        </select>
+      </div>
+      <div class="form-group" *ngIf="!isEditMode">
+        <label class="form-label">Mot de passe</label>
+        <input type="password" class="form-control" [(ngModel)]="userForm.password" placeholder="••••••••" />
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" (click)="showFormModal=false">Annuler</button>
+      <button class="btn btn-primary" (click)="submitForm()" [disabled]="isSaving">
+        {{ isSaving ? 'Enregistrement...' : (isEditMode ? 'Modifier' : 'Créer') }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<app-confirm-modal *ngIf="showConfirm"
+  [title]="confirmTitle" [message]="confirmMessage"
+  (confirmed)="runConfirm()" (cancelled)="showConfirm=false">
+</app-confirm-modal>

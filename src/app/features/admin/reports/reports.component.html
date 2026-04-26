@@ -1,0 +1,74 @@
+<!-- src/app/features/admin/reports/reports.component.html -->
+<div class="page fade-in">
+  <div class="page-header">
+    <h1 class="page-title">Rapports & Analyses</h1>
+    <p class="page-subtitle">Vue analytique de l'activité bancaire sur 12 mois.</p>
+  </div>
+
+  <div *ngIf="isLoading">
+    <app-skeleton type="cards" [count]="3"></app-skeleton>
+    <div style="margin-top:24px"></div>
+    <app-skeleton type="table" [count]="4"></app-skeleton>
+  </div>
+
+  <div *ngIf="error && !isLoading" class="error-state">
+    <p>❌ {{ error }}</p>
+    <button class="btn btn-primary" (click)="loadData()">🔄 Réessayer</button>
+  </div>
+
+  <div *ngIf="!isLoading && !error">
+    <!-- KPIs -->
+    <div class="kpi-grid" *ngIf="stats">
+      <div class="kpi-card">
+        <div class="kpi-icon">✅</div>
+        <div class="kpi-value">{{ successRate }}</div>
+        <div class="kpi-label">Taux de réussite</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">📈</div>
+        <div class="kpi-value">+{{ stats.balanceGrowth | number:'1.1-1' }}%</div>
+        <div class="kpi-label">Croissance du solde</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">👥</div>
+        <div class="kpi-value">+{{ stats.clientGrowth | number:'1.1-1' }}%</div>
+        <div class="kpi-label">Croissance clients</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-value">{{ stats.totalBalance | formatCurrency:'FCFA' }}</div>
+        <div class="kpi-label">Actifs sous gestion</div>
+      </div>
+    </div>
+
+    <!-- Activité 12 mois -->
+    <div class="card chart-card">
+      <div class="section-header">
+        <h2 class="section-title">📊 Activité transactionnelle (12 mois)</h2>
+      </div>
+      <div class="chart-container">
+        <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" type="line"></canvas>
+      </div>
+    </div>
+
+    <!-- Doughnut + Top clients -->
+    <div class="charts-row">
+      <div class="card chart-card">
+        <div class="section-header">
+          <h2 class="section-title">🍩 Répartition Débit/Crédit</h2>
+        </div>
+        <div class="chart-container chart-sm">
+          <canvas baseChart [data]="doughnutData" [options]="doughnutOptions" type="doughnut"></canvas>
+        </div>
+      </div>
+      <div class="card chart-card">
+        <div class="section-header">
+          <h2 class="section-title">🏆 Top Clients (volume)</h2>
+        </div>
+        <div class="chart-container chart-sm">
+          <canvas baseChart [data]="topClientsData" [options]="topClientsOptions" type="bar"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

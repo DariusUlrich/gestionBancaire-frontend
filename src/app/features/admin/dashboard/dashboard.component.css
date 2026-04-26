@@ -1,0 +1,17 @@
+/* src/app/features/admin/dashboard/dashboard.component.css */
+.grid-stats { margin-bottom: 24px; }
+.chart-card { margin-bottom: 24px; }
+.chart-container { height: 320px; position: relative; }
+.mt-24 { margin-top: 24px; }
+.ref-code {
+  font-family: monospace;
+  font-size: 0.8rem;
+  background: rgba(217,119,6,0.08);
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: var(--primary-desert);
+}
+
+@media (max-width: 767px) {
+  .chart-container { height: 240px; }
+}

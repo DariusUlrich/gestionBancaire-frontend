@@ -1,0 +1,71 @@
+<!-- src/app/features/admin/notifications/notifications.component.html -->
+<div class="page fade-in">
+  <div class="page-header flex justify-between items-center mb-6">
+    <div class="flex gap-2">
+      <button class="filter-btn" [class.active]="activeFilter === 'SUCCESS'" (click)="setFilter('SUCCESS')">
+        <span class="icon">✅</span> Succès <span class="count">{{ getFilterCount('SUCCESS') }}</span>
+      </button>
+      <button class="filter-btn" [class.active]="activeFilter === 'WARNING'" (click)="setFilter('WARNING')">
+        <span class="icon">⚠️</span> Alertes <span class="count">{{ getFilterCount('WARNING') }}</span>
+      </button>
+      <button class="filter-btn" [class.active]="activeFilter === 'ERROR'" (click)="setFilter('ERROR')">
+        <span class="icon">❌</span> Erreurs <span class="count">{{ getFilterCount('ERROR') }}</span>
+      </button>
+      <button class="filter-btn" [class.active]="activeFilter === 'INFO'" (click)="setFilter('INFO')">
+        <span class="icon">ℹ️</span> Infos
+      </button>
+    </div>
+    <div class="header-actions flex gap-3">
+      <button class="btn btn-outline-success btn-sm flex items-center gap-1" (click)="markAllRead()" [disabled]="unreadCount===0">
+        <span>✓</span> Tout lire
+      </button>
+      <button class="btn btn-outline-danger btn-sm flex items-center gap-1" (click)="showClearConfirm=true" [disabled]="notifications.length===0">
+        <span>🗑️</span> Tout supprimer
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="card"><app-skeleton type="list" [count]="6"></app-skeleton></div>
+
+  <div *ngIf="error && !isLoading" class="error-state">
+    <p>❌ {{ error }}</p>
+    <button class="btn btn-primary" (click)="loadNotifications()">🔄 Réessayer</button>
+  </div>
+
+  <div *ngIf="!isLoading && !error">
+    <div *ngIf="filteredNotifications.length === 0" class="card empty-state py-12 text-center">
+      <div class="icon text-5xl mb-4">🔔</div>
+      <h3 class="text-xl font-bold">Aucune notification</h3>
+      <p class="text-gray-500">Vous êtes à jour !</p>
+    </div>
+
+    <div class="notif-list space-y-3">
+      <div *ngFor="let notif of filteredNotifications"
+           class="notif-item card hover:shadow-md transition-shadow cursor-pointer"
+           [class.unread]="!notif.read"
+           (click)="markRead(notif)">
+        <div class="notif-icon">{{ getTypeIcon(notif.type) }}</div>
+        <div class="notif-content">
+          <div class="notif-header">
+            <span class="notif-title">{{ notif.title }}</span>
+            <span class="badge" [class]="getTypeBadge(notif.type)">{{ notif.type }}</span>
+          </div>
+          <p class="notif-message">{{ notif.message }}</p>
+          <span class="notif-date">{{ notif.date | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <div class="notif-actions">
+          <div class="unread-dot" *ngIf="!notif.read"></div>
+          <button class="btn-icon" (click)="$event.stopPropagation(); deleteNotif(notif.id)" title="Supprimer">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-confirm-modal *ngIf="showClearConfirm"
+  title="Supprimer toutes les notifications"
+  message="Cette action supprimera définitivement toutes vos notifications."
+  confirmLabel="Supprimer tout"
+  (confirmed)="clearAll()"
+  (cancelled)="showClearConfirm=false">
+</app-confirm-modal>

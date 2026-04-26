@@ -1,0 +1,92 @@
+/* src/app/features/client/accounts/accounts.component.css */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.total-balance-card {
+  background: linear-gradient(135deg, var(--secondary-desert), var(--primary-desert), var(--accent-amber));
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  color: #fff;
+  margin-bottom: 24px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(217,119,6,0.3);
+}
+.total-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; margin-bottom: 8px; }
+.total-amount { font-size: 2.25rem; font-weight: 900; margin-bottom: 6px; }
+.total-accounts { font-size: 0.85rem; opacity: 0.8; }
+
+.accounts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.account-card {
+  background: var(--bg-white);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+  border-top: 4px solid var(--primary-desert);
+  position: relative;
+  overflow: hidden;
+}
+
+.account-card--epargne { border-top-color: var(--color-success); }
+
+.account-card::before {
+  content: '';
+  position: absolute;
+  top: -20px; right: -20px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: rgba(217,119,6,0.05);
+}
+
+.account-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+
+.account-card__header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.account-type-icon { font-size: 1.75rem; }
+
+.account-card__number {
+  font-family: monospace; font-size: 0.9rem; font-weight: 700;
+  color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 4px;
+}
+.account-card__type { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
+.account-card__balance { font-size: 1.6rem; font-weight: 900; color: var(--text-dark); margin-bottom: 16px; }
+
+.account-card__footer {
+  display: flex; align-items: center; justify-content: space-between;
+  border-top: 1px solid rgba(0,0,0,0.06); padding-top: 12px;
+}
+.account-card__date { font-size: 0.75rem; color: var(--text-muted); }
+
+.cta-card { margin-top: 4px; }
+.cta-content { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.cta-content h3 { font-size: 1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+.cta-content p { font-size: 0.875rem; color: var(--text-muted); }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: 16px; backdrop-filter: blur(4px); animation: fadeIn 0.2s ease;
+}
+.modal-box {
+  background: var(--bg-white); border-radius: var(--radius-lg);
+  padding: 32px; max-width: 460px; width: 100%;
+  box-shadow: var(--shadow-lg); animation: fadeIn 0.25s ease;
+}
+.modal-title { font-size: 1.25rem; font-weight: 700; color: var(--text-dark); margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
+
+@media (max-width: 480px) {
+  .accounts-grid { grid-template-columns: 1fr; }
+  .total-amount { font-size: 1.75rem; }
+}

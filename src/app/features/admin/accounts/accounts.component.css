@@ -1,0 +1,20 @@
+/* src/app/features/admin/accounts/accounts.component.css */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.client-info { display: flex; flex-direction: column; gap: 2px; }
+.client-name { font-weight: 600; font-size: 0.875rem; }
+.client-email { font-size: 0.75rem; color: var(--text-muted); }
+.action-btns { display: flex; gap: 6px; }
+.ref-code { font-family: monospace; font-size: 0.8rem; background: rgba(217,119,6,0.08); padding: 3px 8px; border-radius: 4px; color: var(--primary-desert); }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: 16px; backdrop-filter: blur(4px); animation: fadeIn 0.2s ease;
+}
+.modal-box {
+  background: var(--bg-white); border-radius: var(--radius-lg);
+  padding: 32px; max-width: 460px; width: 100%;
+  box-shadow: var(--shadow-lg); animation: fadeIn 0.25s ease;
+}
+.modal-title { font-size: 1.25rem; font-weight: 700; color: var(--text-dark); margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }

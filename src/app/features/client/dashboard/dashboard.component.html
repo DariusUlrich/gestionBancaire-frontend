@@ -1,0 +1,86 @@
+<!-- src/app/features/client/dashboard/dashboard.component.html -->
+<div class="page fade-in">
+  <div class="page-header">
+    <h1 class="page-title">Bonjour 👋</h1>
+    <p class="page-subtitle">Voici un aperçu de votre situation financière.</p>
+  </div>
+
+  <div *ngIf="isLoading">
+    <app-skeleton type="cards" [count]="4"></app-skeleton>
+    <div style="margin-top:24px"></div>
+    <app-skeleton type="list" [count]="5"></app-skeleton>
+  </div>
+
+  <div *ngIf="error && !isLoading" class="error-state">
+    <p>❌ {{ error }}</p>
+    <button class="btn btn-primary" (click)="loadData()">🔄 Réessayer</button>
+  </div>
+
+  <div *ngIf="!isLoading && !error">
+    <!-- StatCards -->
+    <div class="grid-stats" *ngIf="stats">
+      <app-stat-card title="Solde total" [value]="stats.totalBalance | formatCurrency:'FCFA'" icon="💰" color="primary"></app-stat-card>
+      <app-stat-card title="Mes comptes" [value]="(stats.accountsCount | number) ?? '0'" icon="🏦" color="info"></app-stat-card>
+      <app-stat-card title="Transactions ce mois" [value]="(stats.monthlyTransactions | number) ?? '0'" icon="💸" color="success"></app-stat-card>
+      <app-stat-card title="Dernière opération" [value]="stats.lastTransactionAmount | formatCurrency:'FCFA'" icon="🕐" color="danger"></app-stat-card>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="quick-actions">
+      <a routerLink="/client/transfer" class="quick-btn">
+        <span class="quick-icon">💸</span>
+        <span>Virement</span>
+      </a>
+      <a routerLink="/client/accounts" class="quick-btn">
+        <span class="quick-icon">🏦</span>
+        <span>Comptes</span>
+      </a>
+      <a routerLink="/client/transactions" class="quick-btn">
+        <span class="quick-icon">📄</span>
+        <span>Historique</span>
+      </a>
+      <a routerLink="/client/profile" class="quick-btn">
+        <span class="quick-icon">👤</span>
+        <span>Profil</span>
+      </a>
+    </div>
+
+    <!-- Graphique dépenses/revenus -->
+    <div class="card chart-card">
+      <div class="section-header">
+        <h2 class="section-title">📊 Évolution (6 mois)</h2>
+      </div>
+      <div class="chart-container">
+        <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" type="line"></canvas>
+      </div>
+    </div>
+
+    <!-- Dernières transactions -->
+    <div class="card">
+      <div class="section-header">
+        <h2 class="section-title">🕐 Transactions récentes</h2>
+        <a routerLink="/client/transactions" class="btn btn-outline btn-sm">Voir tout</a>
+      </div>
+
+      <div *ngIf="recentTx.length === 0" class="empty-state">
+        <div class="icon">📭</div>
+        <h3>Aucune transaction récente</h3>
+      </div>
+
+      <div class="tx-list" *ngIf="recentTx.length > 0">
+        <div *ngFor="let tx of recentTx" class="tx-item">
+          <div class="tx-icon" [class.credit]="tx.type==='CREDIT'" [class.debit]="tx.type==='DEBIT'">
+            {{ tx.type === 'CREDIT' ? '↑' : '↓' }}
+          </div>
+          <div class="tx-info">
+            <span class="tx-name">{{ tx.counterpartName || tx.description }}</span>
+            <span class="tx-date">{{ tx.date | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="tx-amount" [class.amount-credit]="tx.type==='CREDIT'" [class.amount-debit]="tx.type==='DEBIT'">
+            {{ tx.type === 'DEBIT' ? '-' : '+' }}{{ tx.amount | formatCurrency:tx.currency }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

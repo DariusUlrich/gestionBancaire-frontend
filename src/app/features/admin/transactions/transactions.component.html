@@ -1,0 +1,96 @@
+<!-- src/app/features/admin/transactions/transactions.component.html -->
+<div class="page fade-in">
+  <div class="page-header">
+    <div class="export-actions">
+      <button class="btn btn-outline btn-sm" (click)="exportCsv()">📥 CSV</button>
+      <button class="btn btn-outline btn-sm" (click)="exportPdf()">📄 PDF</button>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="card filters-card">
+    <div class="filters-bar">
+      <input type="text" class="form-control" placeholder="🔍 Rechercher..."
+             (input)="onSearchInput($any($event.target).value)" />
+      <select class="form-control" [(ngModel)]="filters.type" (change)="onFilterChange()">
+        <option value="">Tous les types</option>
+        <option value="DEBIT">Débit</option>
+        <option value="CREDIT">Crédit</option>
+      </select>
+      <select class="form-control" [(ngModel)]="filters.status" (change)="onFilterChange()">
+        <option value="">Tous les statuts</option>
+        <option value="COMPLETED">Complété</option>
+        <option value="PENDING">En attente</option>
+        <option value="FAILED">Échoué</option>
+      </select>
+      <input type="date" class="form-control" [(ngModel)]="filters.startDate" (change)="onFilterChange()" placeholder="Début" />
+      <input type="date" class="form-control" [(ngModel)]="filters.endDate" (change)="onFilterChange()" placeholder="Fin" />
+    </div>
+  </div>
+
+  <!-- Chargement -->
+  <div *ngIf="isLoading" class="card">
+    <app-skeleton type="table" [count]="8"></app-skeleton>
+  </div>
+
+  <!-- Erreur -->
+  <div *ngIf="error && !isLoading" class="error-state">
+    <p>❌ {{ error }}</p>
+    <button class="btn btn-primary" (click)="loadTransactions()">🔄 Réessayer</button>
+  </div>
+
+  <!-- Tableau -->
+  <div class="card" *ngIf="!isLoading && !error">
+    <div *ngIf="page?.content?.length === 0" class="empty-state">
+      <div class="icon">📭</div>
+      <h3>Aucune transaction trouvée</h3>
+      <p>Modifiez les filtres pour voir d'autres résultats.</p>
+    </div>
+
+    <div class="table-wrapper" *ngIf="page && page.content.length > 0">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Type</th>
+            <th>Montant</th>
+            <th>Description</th>
+            <th>Bénéficiaire</th>
+            <th>Date</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let tx of page.content">
+            <td><code class="ref-code">{{ tx.reference }}</code></td>
+            <td>
+              <span class="badge" [class.badge-success]="tx.type==='CREDIT'" [class.badge-danger]="tx.type==='DEBIT'">
+                {{ tx.type === 'CREDIT' ? '↑ Crédit' : '↓ Débit' }}
+              </span>
+            </td>
+            <td [class.amount-credit]="tx.type==='CREDIT'" [class.amount-debit]="tx.type==='DEBIT'">
+              {{ tx.type==='DEBIT' ? '-' : '+' }}{{ tx.amount | formatCurrency:tx.currency }}
+            </td>
+            <td class="desc-cell">{{ tx.description }}</td>
+            <td>{{ tx.counterpartName }}</td>
+            <td>{{ tx.date | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td><span class="badge" [class]="getStatusBadge(tx.status)">{{ getStatusLabel(tx.status) }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="page && page.totalPages > 1">
+      <button class="page-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 0">‹</button>
+      <button *ngFor="let p of pages" class="page-btn" [class.active]="p === currentPage" (click)="goToPage(p)">
+        {{ p + 1 }}
+      </button>
+      <button class="page-btn" (click)="goToPage(currentPage + 1)" [disabled]="!page || currentPage >= page.totalPages - 1">›</button>
+    </div>
+
+    <div class="table-info" *ngIf="page">
+      {{ page.totalElements }} transaction(s) au total
+    </div>
+  </div>
+</div>

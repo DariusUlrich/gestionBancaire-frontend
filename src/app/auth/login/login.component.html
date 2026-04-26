@@ -1,0 +1,81 @@
+<!-- src/app/auth/login/login.component.html -->
+<div class="auth-wrapper">
+  <!-- Panneau gauche décoratif -->
+  <div class="auth-banner">
+    <div class="auth-banner__content">
+      <div class="auth-banner__logo">🏜️</div>
+      <h1 class="auth-banner__title">ENNEDI BANK</h1>
+      <p class="auth-banner__subtitle">
+        Votre partenaire financier au cœur du Sahara.<br>
+        Sécurité, rapidité, confiance.
+      </p>
+      <div class="auth-banner__features">
+        <div class="feature-item"><span>✅</span> Virements instantanés</div>
+        <div class="feature-item"><span>🔒</span> Sécurité bancaire SSL</div>
+        <div class="feature-item"><span>📱</span> Accessible partout</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire -->
+  <div class="auth-form-panel">
+    <div class="auth-form-box">
+      <div class="auth-form-header">
+        <h2>Connexion</h2>
+        <p>Bienvenue ! Entrez vos identifiants pour accéder à votre espace.</p>
+      </div>
+
+      <!-- Erreur globale -->
+      <div class="form-alert" *ngIf="error">
+        <span>⚠️</span> {{ error }}
+      </div>
+
+      <form (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label class="form-label" for="email">Adresse email</label>
+          <input
+            id="email"
+            type="email"
+            class="form-control"
+            [(ngModel)]="formData.email"
+            name="email"
+            placeholder="ahmat&#64;ennedi.td"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Mot de passe</label>
+          <div class="input-wrapper">
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              class="form-control"
+              [(ngModel)]="formData.password"
+              name="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="toggle-pass" (click)="showPassword = !showPassword">
+              {{ showPassword ? '🙈' : '👁️' }}
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary btn-full"
+          [disabled]="isLoading">
+          <span *ngIf="!isLoading">Se connecter</span>
+          <span *ngIf="isLoading" class="spinner-sm"></span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <p>Pas encore de compte ? <a routerLink="/register">Créer un compte</a></p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,39 @@
+# Dépendances
+node_modules/
+.npm
+
+# Build Angular
+dist/
+out-tsc/
+tmp/
+
+# Environnement (ne pas versionner les credentials de prod)
+# src/environments/environment.prod.ts
+
+# IDEs
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Tests
+coverage/
+.karma_cache/
+
+# Cache
+.angular/

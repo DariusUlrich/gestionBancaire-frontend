@@ -1,0 +1,123 @@
+<!-- src/app/features/client/accounts/accounts.component.html -->
+<div class="page fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Mes comptes</h1>
+      <p class="page-subtitle">Vue d'ensemble de vos comptes bancaires.</p>
+    </div>
+    <button class="btn btn-primary" (click)="openRequestModal()">+ Demander un compte</button>
+  </div>
+
+  <div *ngIf="isLoading"><app-skeleton type="cards" [count]="3"></app-skeleton></div>
+
+  <div *ngIf="error && !isLoading" class="error-state">
+    <p>❌ {{ error }}</p>
+    <button class="btn btn-primary" (click)="loadAccounts()">🔄 Réessayer</button>
+  </div>
+
+  <div *ngIf="!isLoading && !error">
+    <!-- Solde total -->
+    <div class="total-balance-card">
+      <div class="total-label">Solde total consolidé</div>
+      <div class="total-amount">{{ totalBalance | formatCurrency:'FCFA' }}</div>
+      <div class="total-accounts">{{ accounts.length }} compte(s)</div>
+    </div>
+
+    <!-- Liste des comptes -->
+    <div *ngIf="accounts.length === 0" class="card empty-state">
+      <div class="icon">🏦</div>
+      <h3>Aucun compte</h3>
+      <p>Contactez votre conseiller pour ouvrir un compte.</p>
+    </div>
+
+    <div class="accounts-grid">
+      <div *ngFor="let acc of accounts" class="account-card" [class]="'account-card--' + acc.type.toLowerCase()">
+        <div class="account-card__header">
+          <span class="account-type-icon">{{ getTypeIcon(acc.type) }}</span>
+          <span class="badge" [class]="getStatusBadge(acc.status)">{{ getStatusLabel(acc.status) }}</span>
+        </div>
+        <div class="account-card__number">{{ acc.accountNumber }}</div>
+        <div class="account-card__type">Compte {{ acc.type === 'COURANT' ? 'Courant' : 'Épargne' }}</div>
+        <div class="account-card__balance">{{ acc.balance | formatCurrency:acc.currency }}</div>
+        <div class="account-card__footer">
+          <span class="account-card__date">Ouvert le {{ acc.createdAt | date:'dd/MM/yyyy' }}</span>
+          <a [routerLink]="['/client/accounts', acc.id]" class="btn btn-outline btn-sm">Détails →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <h3 style="margin-bottom: 12px;">Mes demandes d'ouverture</h3>
+      <div *ngIf="requests.length === 0" class="empty-state">
+        <div class="icon">📝</div>
+        <p>Aucune demande pour le moment.</p>
+      </div>
+      <div class="table-wrapper" *ngIf="requests.length > 0">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Devise</th>
+              <th>Solde initial</th>
+              <th>Statut</th>
+              <th>Motif</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let request of requests">
+              <td>{{ request.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ request.type }}</td>
+              <td>{{ request.currency }}</td>
+              <td>{{ request.initialBalance | formatCurrency:request.currency }}</td>
+              <td><span class="badge" [class]="getRequestStatusBadge(request.status)">{{ getRequestStatusLabel(request.status) }}</span></td>
+              <td>{{ request.rejectionReason || '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CTA virement rapide -->
+    <div class="card cta-card" *ngIf="accounts.length > 0">
+      <div class="cta-content">
+        <div>
+          <h3>Besoin d'effectuer un virement ?</h3>
+          <p>Transférez de l'argent rapidement et en toute sécurité.</p>
+        </div>
+        <a routerLink="/client/transfer" class="btn btn-primary">💸 Faire un virement</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showRequestModal" (click)="showRequestModal = false">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="modal-title">Demander l'ouverture d'un compte</h3>
+    <div class="form-group">
+      <label class="form-label">Type de compte</label>
+      <select class="form-control" [(ngModel)]="requestForm.type">
+        <option value="COURANT">Compte Courant</option>
+        <option value="EPARGNE">Compte Épargne</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Devise</label>
+      <select class="form-control" [(ngModel)]="requestForm.currency">
+        <option value="FCFA">FCFA</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Solde initial souhaité</label>
+      <input type="number" class="form-control" [(ngModel)]="requestForm.initialBalance" min="0" placeholder="0" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" (click)="showRequestModal = false">Annuler</button>
+      <button class="btn btn-primary" (click)="submitRequest()" [disabled]="isSubmittingRequest">
+        {{ isSubmittingRequest ? 'Envoi...' : 'Envoyer la demande' }}
+      </button>
+    </div>
+  </div>
+</div>

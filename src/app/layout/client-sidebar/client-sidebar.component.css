@@ -1,0 +1,100 @@
+/* src/app/layout/client-sidebar/client-sidebar.component.css */
+.client-sidebar {
+  width: var(--sidebar-width);
+  height: 100vh;
+  background: var(--bg-white);
+  border-right: 1px solid rgba(217,119,6,0.12);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 200;
+  transition: transform 0.3s ease;
+  box-shadow: 2px 0 12px rgba(0,0,0,0.05);
+}
+
+.sidebar__logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px;
+  border-bottom: 1px solid rgba(217,119,6,0.1);
+  min-height: var(--header-height);
+}
+
+.logo-icon { font-size: 1.75rem; }
+.logo-text {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--primary-desert);
+  letter-spacing: -0.02em;
+}
+
+.sidebar__nav {
+  flex: 1;
+  padding: 12px 8px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: var(--transition);
+  cursor: pointer;
+  text-decoration: none;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-item:hover {
+  background: rgba(217,119,6,0.08);
+  color: var(--primary-desert);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(217,119,6,0.15), rgba(166,82,21,0.1));
+  color: var(--primary-desert);
+  font-weight: 700;
+}
+
+.nav-icon { font-size: 1.2rem; }
+
+.sidebar__footer {
+  padding: 12px 8px;
+  border-top: 1px solid rgba(217,119,6,0.1);
+}
+
+.nav-item--logout:hover {
+  background: rgba(239,68,68,0.08);
+  color: var(--color-danger);
+}
+
+.sidebar-overlay { display: none; }
+
+@media (max-width: 1023px) {
+  .client-sidebar {
+    transform: translateX(-100%);
+  }
+  .client-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 199;
+  }
+}
